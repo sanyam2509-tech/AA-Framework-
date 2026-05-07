@@ -1,7 +1,7 @@
 {
   "name": "financial-data-normalizer",
   "version": "1.0.0",
-  "description": "Express backend for normalizing financial transaction data",
+  "description": "AA financial data normalizer for bank, card, and demat data",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
