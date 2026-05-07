@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Financial Data Normalizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-one"></div>
+    <div class="bg-orb orb-two"></div>
+
+    <main class="app-shell">
+      <section class="hero">
+        <p class="eyebrow">Financial Data Normalizer</p>
+        <h1>Paste raw transaction text and review clean output in the browser.</h1>
+        <p class="hero-copy">
+          Supports plain text and JSON input. Rule-based categorization runs first,
+          with Gemini fallback for unknown merchants.
+        </p>
+      </section>
+
+      <section class="panel input-panel">
+        <div class="panel-header">
+          <h2>Raw Input</h2>
+          <button id="sampleBtn" class="secondary-btn" type="button">Load Sample</button>
+        </div>
+        <textarea id="rawText" placeholder='Paste AA JSON or plain text here...'></textarea>
+        <div class="actions">
+          <button id="normalizeBtn" class="primary-btn" type="button">Normalize Data</button>
+        </div>
+        <p id="status" class="status"></p>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="panel-header">
+          <h2>Normalized Output</h2>
+          <button id="copyBtn" class="secondary-btn" type="button">Copy JSON</button>
+        </div>
+        <div class="schema-grid">
+          <section class="schema-panel">
+            <div class="schema-header">
+              <h3>Bank</h3>
+              <span id="bankCount" class="schema-count">0</span>
+            </div>
+            <div id="bankCards" class="cards"></div>
+          </section>
+          <section class="schema-panel">
+            <div class="schema-header">
+              <h3>Card</h3>
+              <span id="cardCount" class="schema-count">0</span>
+            </div>
+            <div id="cardCards" class="cards"></div>
+          </section>
+          <section class="schema-panel">
+            <div class="schema-header">
+              <h3>Demat</h3>
+              <span id="dematCount" class="schema-count">0</span>
+            </div>
+            <div id="dematCards" class="cards"></div>
+          </section>
+          <section class="schema-panel">
+            <div class="schema-header">
+              <h3>Holdings</h3>
+              <span id="holdingCount" class="schema-count">0</span>
+            </div>
+            <div id="holdingCards" class="cards"></div>
+          </section>
+        </div>
+        <pre id="jsonOutput" class="json-output">[]</pre>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

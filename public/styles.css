@@ -1,0 +1,312 @@
+:root {
+  --bg: #f4efe6;
+  --surface: rgba(255, 250, 242, 0.86);
+  --surface-strong: #fffaf2;
+  --ink: #1e1a16;
+  --muted: #6d6256;
+  --line: rgba(30, 26, 22, 0.12);
+  --accent: #d96b2b;
+  --accent-dark: #a94e16;
+  --green: #1f7a4f;
+  --red: #9b3d30;
+  --shadow: 0 24px 80px rgba(76, 47, 20, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Space Grotesk", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(217, 107, 43, 0.16), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(31, 122, 79, 0.14), transparent 24%),
+    linear-gradient(135deg, #f1ebdf 0%, #f8f2e8 48%, #efe6d7 100%);
+  position: relative;
+  overflow-x: hidden;
+}
+
+.bg-orb {
+  position: fixed;
+  border-radius: 999px;
+  filter: blur(10px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.orb-one {
+  width: 320px;
+  height: 320px;
+  top: -80px;
+  right: -60px;
+  background: rgba(217, 107, 43, 0.22);
+}
+
+.orb-two {
+  width: 260px;
+  height: 260px;
+  bottom: 8%;
+  left: -70px;
+  background: rgba(31, 122, 79, 0.2);
+}
+
+.app-shell {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+
+.hero {
+  margin-bottom: 28px;
+  animation: rise 520ms ease-out;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+}
+
+.hero h1 {
+  margin: 0;
+  max-width: 760px;
+  font-size: clamp(2.2rem, 5vw, 4.4rem);
+  line-height: 0.96;
+}
+
+.hero-copy {
+  margin: 16px 0 0;
+  max-width: 640px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+  border-radius: 28px;
+  padding: 22px;
+  animation: rise 560ms ease-out;
+}
+
+.input-panel {
+  margin-bottom: 22px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+textarea,
+.json-output {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  padding: 18px;
+  font: 500 0.95rem/1.6 "IBM Plex Mono", monospace;
+}
+
+textarea {
+  min-height: 220px;
+  resize: vertical;
+  outline: none;
+}
+
+textarea:focus,
+.primary-btn:focus,
+.secondary-btn:focus {
+  box-shadow: 0 0 0 4px rgba(217, 107, 43, 0.15);
+}
+
+.actions {
+  margin-top: 16px;
+}
+
+.primary-btn,
+.secondary-btn {
+  border: 0;
+  cursor: pointer;
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.primary-btn {
+  background: var(--ink);
+  color: #fff6ed;
+  padding: 14px 20px;
+  border-radius: 14px;
+  font: 700 0.95rem "Space Grotesk", sans-serif;
+}
+
+.primary-btn:hover,
+.secondary-btn:hover {
+  transform: translateY(-1px);
+}
+
+.secondary-btn {
+  background: rgba(30, 26, 22, 0.07);
+  color: var(--ink);
+  padding: 11px 14px;
+  border-radius: 12px;
+  font: 600 0.9rem "Space Grotesk", sans-serif;
+}
+
+.status {
+  min-height: 24px;
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+.schema-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.schema-panel {
+  background: rgba(255, 255, 255, 0.46);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.schema-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.schema-header h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.schema-count {
+  min-width: 32px;
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: rgba(30, 26, 22, 0.08);
+  text-align: center;
+  font: 600 0.75rem "IBM Plex Mono", monospace;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.card {
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  animation: rise 320ms ease-out;
+}
+
+.card-title {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pill {
+  border-radius: 999px;
+  padding: 6px 10px;
+  font: 600 0.76rem "IBM Plex Mono", monospace;
+}
+
+.pill-income {
+  background: rgba(31, 122, 79, 0.12);
+  color: var(--green);
+}
+
+.pill-expense {
+  background: rgba(155, 61, 48, 0.12);
+  color: var(--red);
+}
+
+.pill-category {
+  background: rgba(30, 26, 22, 0.08);
+  color: var(--ink);
+}
+
+.card-amount,
+.card-date {
+  margin: 0;
+  color: var(--muted);
+}
+
+.card-amount {
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.card-extra {
+  margin: 10px 0 0;
+  font: 500 0.8rem/1.5 "IBM Plex Mono", monospace;
+  color: var(--muted);
+}
+
+.json-output {
+  min-height: 220px;
+  overflow: auto;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    width: min(100% - 20px, 1120px);
+    padding-top: 28px;
+  }
+
+  .panel {
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .schema-grid {
+    grid-template-columns: 1fr;
+  }
+}
