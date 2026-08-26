@@ -1,74 +1,55 @@
 # AA Framework
 
-AA Framework is a Node.js + Express project for normalizing raw Account Aggregator financial data into clean, structured output that product features can actually use.
+A Node.js + Express data-normalization service that turns messy Account Aggregator-style financial data into clean, predictable schemas for downstream products.
 
-It is designed for consented data coming from:
-- bank accounts
-- credit cards
-- demat / investment accounts
+The project focuses on a practical problem in financial-data applications: raw data can be deeply nested, inconsistent across sources, and ambiguous enough that silently guessing is dangerous.
 
-The project accepts messy AA-style JSON, extracts records from nested payloads, cleans merchant/title/date/amount fields, classifies categories, and separates the output into source-specific schemas.
+## What it does
 
-## What It Does
+- Extracts nested transactions from AA-style payloads
+- Normalizes IDs, titles, amounts, dates, transaction types and categories
+- Separates output into `bank`, `card`, `demat`, and `demat_holdings` schemas
+- Uses deterministic rules first and Gemini as a fallback for unknown categories
+- Assigns confidence and `needs_review` flags to ambiguous records
+- Preserves low-confidence records instead of silently dropping them
+- Includes edge/regression tests for malformed and incomplete data
 
-- Extracts nested transactions from AA-like payloads
-- Normalizes common fields:
-  - `id`
-  - `title`
-  - `amount`
-  - `type`
-  - `category`
-  - `date`
-  - `confidence`
-  - `needs_review`
-- Separates normalized records into:
-  - `bank`
-  - `card`
-  - `demat`
-  - `demat_holdings`
-- Uses rule-based categorization first, with Gemini fallback for unknown cases
-- Flags low-confidence records for review
+## Architecture
 
-## Tech Stack
+```text
+Raw AA-style JSON
+       │
+       ▼
+  Input extraction
+       │
+       ▼
+  Field normalization
+       │
+       ├── deterministic categorization
+       │
+       └── Gemini fallback
+                │
+                ▼
+      confidence + review flag
+                │
+                ▼
+        source-specific schemas
+```
+
+## Tech stack
 
 - Node.js
 - Express
-- body-parser
-- cors
-- dotenv
-- `@google/generative-ai`
-
-## Project Structure
-
-```text
-services/
-  categorizer.js
-  normalizer.js
-routes/
-  normalize.js
-public/
-  index.html
-  app.js
-  styles.css
-tests/
-  normalizer.edge.test.js
-server.js
-package.json
-```
+- JavaScript
+- Gemini API (`@google/generative-ai`)
+- Jest / regression tests
+- dotenv / CORS
 
 ## API
 
 ### `POST /api/normalize`
 
-Accepts either:
-
-```json
-{
-  "rawText": "stringified JSON or plain text"
-}
-```
-
-or:
+Accept raw JSON:
 
 ```json
 {
@@ -76,7 +57,15 @@ or:
 }
 ```
 
-### Response
+or stringified/raw input:
+
+```json
+{
+  "rawText": "stringified JSON or plain text"
+}
+```
+
+Example response shape:
 
 ```json
 {
@@ -90,7 +79,39 @@ or:
 }
 ```
 
-## Local Setup
+## Project structure
+
+```text
+services/
+├── categorizer.js
+└── normalizer.js
+routes/
+└── normalize.js
+public/
+├── index.html
+├── app.js
+└── styles.css
+tests/
+└── normalizer.edge.test.js
+server.js
+package.json
+```
+
+## Engineering decisions
+
+### Rules before LLM
+
+Known transaction patterns are handled deterministically. Gemini is used only when the rules cannot confidently classify an input. This reduces unnecessary model calls and keeps common cases predictable.
+
+### Confidence-aware output
+
+Ambiguous records are returned with `confidence` and `needs_review` metadata rather than being silently discarded or presented as certain.
+
+### Source-specific schemas
+
+Bank, card, and demat records have different useful fields, so the normalized output keeps source-specific schemas instead of forcing every record into an overly generic shape.
+
+## Run locally
 
 ```bash
 npm install
@@ -98,13 +119,9 @@ cp .env.example .env
 npm start
 ```
 
-Open:
+The server runs on `http://localhost:3000` by default.
 
-[http://localhost:3000](http://localhost:3000)
-
-## Environment Variables
-
-`.env`
+## Environment variables
 
 ```env
 PORT=3000
@@ -112,9 +129,17 @@ GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-1.5-flash
 ```
 
-`GEMINI_API_KEY` is optional. If it is missing, the normalizer still works using rule-based categorization.
+`GEMINI_API_KEY` is optional. Without it, the deterministic normalization and categorization path still works.
 
-## Example Input
+## Testing
+
+```bash
+npm run test:edge
+```
+
+The regression suite covers nested extraction, malformed dates, missing descriptions, low-confidence fallbacks, source separation, demat holdings extraction, and card-repayment detection.
+
+## Example input
 
 ```json
 {
@@ -129,53 +154,6 @@ GEMINI_MODEL=gemini-1.5-flash
             "amount": "50000",
             "date": "2026-03-29",
             "description": "salary credited"
-          },
-          {
-            "txnId": "bank-002",
-            "amount": "-245.50",
-            "date": "2026-03-29",
-            "description": "UPI/food/zomato"
-          }
-        ]
-      }
-    ],
-    "cards": [
-      {
-        "accountType": "CREDIT CARD",
-        "name": "Rewards Card",
-        "transactions": [
-          {
-            "txnId": "card-001",
-            "amount": "1299",
-            "transactionDate": "2026-03-29",
-            "details": "Amazon order"
-          }
-        ]
-      }
-    ],
-    "demat": [
-      {
-        "accountType": "DEMAT",
-        "name": "Broker Account",
-        "transactions": [
-          {
-            "txnId": "demat-001",
-            "amount": "25000",
-            "transactionDate": "2026-03-29",
-            "description": "INFY buy",
-            "isin": "INE009A01021",
-            "quantity": 10,
-            "price": 2500
-          }
-        ],
-        "holdings": [
-          {
-            "holdingId": "hold-001",
-            "instrumentName": "Infosys Ltd",
-            "isin": "INE009A01021",
-            "quantity": 25,
-            "currentValue": 41250,
-            "price": 1650
           }
         ]
       }
@@ -184,41 +162,14 @@ GEMINI_MODEL=gemini-1.5-flash
 }
 ```
 
-## Testing
+## Roadmap
 
-Run the regression test suite:
-
-```bash
-npm run test:edge
-```
-
-This covers:
-- nested extraction
-- bad dates
-- missing descriptions
-- low-confidence fallbacks
-- bank/card/demat separation
-- demat holdings extraction
-- card repayment detection
-
-## Current Scope
-
-Implemented:
-- bank transaction normalization
-- credit card transaction normalization
-- demat transaction normalization
-- demat holdings extraction
-- low-confidence detection and review flagging
-
-Next upgrades:
-- insurance schema
-- loan schema
-- credit card due summary
-- institution-specific AA adapters
-- holdings valuation enrichment
+- Insurance and loan schemas
+- Institution-specific adapters
+- Credit-card due summaries
+- Holdings valuation enrichment
+- PostgreSQL persistence and API observability
 
 ## Notes
 
-- `.env` and `node_modules` are intentionally ignored from git
-- low-confidence records are preserved instead of silently discarded
-- ambiguous records are marked with `needs_review: true`
+`.env` and `node_modules` are intentionally excluded from version control.
